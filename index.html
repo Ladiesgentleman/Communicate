@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ኒዮን ባለብዙ ቋንቋ መገናኛ ደብተር</title>
+    <style>
+        :root {
+            --neon-cyan: #0ff;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --text-color: #e0e0e0;
+            --notif-red: #ff0055;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .lang-bar {
+            display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;
+        }
+        .lang-btn {
+            background: transparent; border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan); padding: 8px 15px; border-radius: 5px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+        .lang-btn.active { background: var(--neon-cyan); color: black; box-shadow: 0 0 10px var(--neon-cyan); }
+
+        .main-card {
+            width: 100%; max-width: 950px;
+            background: var(--card-bg); border-radius: 15px; padding: 25px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+            border: 1px solid rgba(0, 255, 255, 0.3); margin-bottom: 30px;
+        }
+
+        h1, h2 { text-align: center; color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+
+        .grid-container {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            gap: 15px; margin: 20px 0;
+        }
+
+        .student-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .student-btn {
+            width: 100%; background: transparent; border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan); padding: 12px 5px; border-radius: 10px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+        .student-btn:hover { background: var(--neon-cyan); color: black; box-shadow: 0 0 15px var(--neon-cyan); }
+
+        .notif-badge {
+            position: absolute; top: -5px; right: -5px;
+            background: var(--notif-red); color: white;
+            border-radius: 50%; width: 18px; height: 18px;
+            font-size: 11px; display: flex; align-items: center;
+            justify-content: center; box-shadow: 0 0 8px var(--notif-red);
+            display: none;
+            z-index: 10; pointer-events: none;
+        }
+
+        .admin-notice-section {
+            background: rgba(0, 255, 255, 0.05); border: 2px solid var(--neon-cyan);
+            padding: 20px; border-radius: 12px; margin: 25px 0;
+        }
+
+        .notice-content {
+            background: #000; padding: 15px; border-radius: 8px;
+            border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+            text-align: center; margin-bottom: 20px; min-height: 40px;
+            text-shadow: 0 0 5px var(--neon-cyan);
+        }
+
+        .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 15px; }
+        .chip-btn {
+            background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+            padding: 5px 12px; border-radius: 15px; cursor: pointer; font-size: 13px;
+        }
+
+        .custom-write-group { display: flex; gap: 10px; }
+        .custom-write-group input {
+            flex: 1; background: #000; border: 1px solid var(--neon-cyan);
+            color: white; padding: 10px; border-radius: 5px; outline: none;
+        }
+
+        .action-btn {
+            background: var(--neon-cyan); color: black; border: none;
+            padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid rgba(0, 255, 255, 0.2); padding: 10px; text-align: center; }
+        th { color: var(--neon-cyan); background: rgba(0, 255, 255, 0.1); }
+        .table-input { background: transparent; color: white; border: none; text-align: center; width: 100%; outline: none; }
+
+        #chatPage { display: none; }
+
+        .message-bubble { 
+            position: relative;
+            padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid #333; 
+        }
+        .teacher-msg { background: rgba(0, 212, 255, 0.1); border-left: 4px solid var(--neon-cyan); }
+        .parent-msg { background: rgba(57, 255, 20, 0.1); border-left: 4px solid #39ff14; }
+
+        /* የማጥፊያ ምልክት */
+        .delete-msg-btn {
+            position: absolute; top: 10px; right: 10px;
+            cursor: pointer; color: var(--notif-red); font-weight: bold;
+            font-size: 18px; line-height: 1; opacity: 0.5; transition: 0.3s;
+        }
+        .delete-msg-btn:hover { opacity: 1; text-shadow: 0 0 5px var(--notif-red); }
+
+    </style>
+</head>
+<body>
+
+<div class="lang-bar">
+    <button class="lang-btn active" onclick="changeLang('am', this)">አማርኛ</button>
+    <button class="lang-btn" onclick="changeLang('en', this)">English</button>
+    <button class="lang-btn" onclick="changeLang('or', this)">Afaan Oromoo</button>
+    <button class="lang-btn" onclick="changeLang('tg', this)">ትግርኛ</button>
+</div>
+
+<div class="main-card" id="listPage">
+    <h1 id="txt-title">💠 ዲጂታል መገናኛ ደብተር</h1>
+    <div class="grid-container" id="studentGrid"></div>
+
+    <div class="admin-notice-section">
+        <h2 id="txt-notice-head" style="font-size: 1.1rem; margin-top:0;">📣 የአስተማሪ የጋራ ማስታወቂያ</h2>
+        <div id="noticeBox" class="notice-content">ምንም አዲስ ማስታወቂያ የለም።</div>
+        <div class="notice-input-area">
+            <div class="quick-chips" id="quickChipsContainer"></div>
+            <div class="custom-write-group">
+                <input type="text" id="customNoticeInput" placeholder="...">
+                <button class="action-btn" id="txt-post-btn" onclick="updateNoticeCustom()">ልጠፍ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="timetable-section">
+        <h2 id="txt-table-head">📅 የክፍል ፕሮግራም</h2>
+        <table>
+            <thead><tr id="table-days-head"></tr></thead>
+            <tbody id="timetableBody"></tbody>
+        </table>
+        <button class="action-btn" style="margin-top:20px; width:100%;" id="txt-save-table" onclick="saveTimetable()">አጽድቅ</button>
+    </div>
+</div>
+
+<div class="main-card" id="chatPage">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="studentTitle">ተማሪ #</h2>
+        <button onclick="goBack()" class="action-btn" id="txt-back-btn">ተመለስ</button>
+    </div>
+    <div style="margin-top:20px;">
+        <select id="senderType" style="width:100%; padding:10px; background:#000; color:white; border:1px solid var(--neon-cyan); margin-bottom:10px;">
+            <option value="መምህር" id="opt-teacher">መምህር</option>
+            <option value="ወላጅ" id="opt-parent">ወላጅ</option>
+        </select>
+        <textarea id="messageBody" style="width:100%; height:80px; background:#000; color:white; border:1px solid var(--neon-cyan); padding:10px;" placeholder="..."></textarea>
+        <button onclick="saveMessage()" class="action-btn" style="width:100%; margin-top:10px;" id="txt-send-btn">መዝግብ</button>
+    </div>
+    <div id="historyBoard" style="margin-top:20px;"></div>
+</div>
+
+<script>
+    const MASTER_PASSWORD = "admin123";
+    const studentPasswords = {};
+    for (let i = 1; i <= 100; i++) { studentPasswords[i] = "p" + i; }
+
+    const dict = {
+        am: { title: "💠 ዲጂታል መገናኛ ደብተር", noticeHead: "📣 የአስተማሪ የጋራ ማስታወቂያ", post: "ልጠፍ", tableHead: "📅 የክፍል ፕሮግራም", save: "አጽድቅ", back: "ተመለስ", send: "መዝግብ", teacher: "መምህር", parent: "ወላጅ", days: ["ጊዜ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ", "እሁድ"], chips: ["የቤት ስራ አለ", "ነገ ስብሰባ አለ", "ነገ ትምህርት የለም", "ሰርዝ"], promptPass: "ፓስወርድ ያስገቡ:", delConfirm: "መልእክቱን ለማጥፋት እርግጠኛ ነዎት?" },
+        en: { title: "💠 Digital School Diary", noticeHead: "📣 Teacher's Announcement", post: "Post", tableHead: "📅 Class Timetable", save: "Save", back: "Back", send: "Submit", teacher: "Teacher", parent: "Parent", days: ["Time", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], chips: ["Homework given", "Meeting tomorrow", "No school tomorrow", "Clear"], promptPass: "Enter Password:", delConfirm: "Are you sure?" },
+        or: { title: "💠 Galmee Walቁንኝቲ", noticeHead: "📣 Beeksisa Barsiisaa", post: "Maxंसी", tableHead: "📅 Sagantaa Daree", save: "Olkaayi", back: "Deebi'i", send: "Galmeessi", teacher: "Barsiisaa", parent: "Maatii", days: ["Yeroo", "Wix", "Kiib", "Rob", "Kam", "Jim", "SanL", "SanG"], chips: ["Hojii manaa", "Walga'ii boruu", "Bor barnootni hin jiru", "Haqui"], promptPass: "Icciitii galchi:", delConfirm: "Ergaa kana haquuf mirkaneessitanii?" },
+        tg: { title: "💠 ዲጂታል መራኸቢ ደብተር", noticeHead: "📣 ሓባራዊ መልእኽቲ መምህር", post: "ልጠፍ", tableHead: "📅 መደብ ክፍሊ", save: "ኣጽድቕ", back: "ተመለስ", send: "መዝግብ", teacher: "መምህር", parent: "ወላዲ", days: ["ግዜ", "ሰኑይ", "ሰሉስ", "ረቡዕ", "ሓሙስ", "ዓርቢ", "ቀዳም", "ሰንበት"], chips: ["ዕዮ ገዛ ኣሎ", "ጽባሕ ኣኼባ ኣሎ", "ጽባሕ ትምህርቲ የለን", "ሰርዝ"], promptPass: "ፓስወርድ የእትዉ:", delConfirm: "ርግጸኛ ዲኹም?" }
+    };
+
+    let currentLang = 'am';
+    let activeStudent = null;
+
+    function changeLang(lang, btn) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyLang();
+    }
+
+    function applyLang() {
+        const d = dict[currentLang];
+        document.getElementById('txt-title').innerText = d.title;
+        document.getElementById('txt-notice-head').innerText = d.noticeHead;
+        document.getElementById('txt-post-btn').innerText = d.post;
+        document.getElementById('txt-table-head').innerText = d.tableHead;
+        document.getElementById('txt-save-table').innerText = d.save;
+        document.getElementById('txt-back-btn').innerText = d.back;
+        document.getElementById('txt-send-btn').innerText = d.send;
+        document.getElementById('opt-teacher').innerText = d.teacher;
+        document.getElementById('opt-parent').innerText = d.parent;
+        document.getElementById('table-days-head').innerHTML = d.days.map(day => `<th>${day}</th>`).join('');
+        document.getElementById('quickChipsContainer').innerHTML = d.chips.map(c => `<button class="chip-btn" onclick="updateNoticeWithAuth('${c}')">${c}</button>`).join('');
+    }
+
+    const grid = document.getElementById('studentGrid');
+    for (let i = 1; i <= 50; i++) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'student-wrapper';
+        const badge = document.createElement('div');
+        badge.className = 'notif-badge';
+        badge.id = 'notif-' + i;
+        badge.innerText = '!';
+        const btn = document.createElement('button');
+        btn.innerText = i; btn.className = 'student-btn';
+        btn.onclick = () => {
+            const entry = prompt(`${dict[currentLang].promptPass}`);
+            if (entry === MASTER_PASSWORD || entry === studentPasswords[i]) {
+                localStorage.removeItem('unread_' + i);
+                updateBadges();
+                openStudentChat(i);
+            }
+        };
+        wrapper.appendChild(badge);
+        wrapper.appendChild(btn);
+        grid.appendChild(wrapper);
+    }
+
+    function updateBadges() {
+        for (let i = 1; i <= 50; i++) {
+            const hasUnread = localStorage.getItem('unread_' + i);
+            document.getElementById('notif-' + i).style.display = hasUnread ? 'flex' : 'none';
+        }
+    }
+
+    const tableBody = document.getElementById('timetableBody');
+    for (let p = 1; p <= 12; p++) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${p}</td>` + Array(7).fill(0).map((_, d) => `<td><input type="text" class="table-input" id="t-${p}-${d}"></td>`).join('');
+        tableBody.appendChild(row);
+    }
+
+    function updateNoticeWithAuth(text) {
+        if (prompt(dict[currentLang].promptPass) === MASTER_PASSWORD) {
+            const finalTxt = (text === "ሰርዝ" || text === "Clear" || text === "Haqui") ? "ምንም አዲስ ማስታወቂያ የለም።" : text;
+            localStorage.setItem('global_notice', finalTxt);
+            displayNotice();
+        }
+    }
+
+    function updateNoticeCustom() {
+        const val = document.getElementById('customNoticeInput').value;
+        if (val && prompt(dict[currentLang].promptPass) === MASTER_PASSWORD) {
+            localStorage.setItem('global_notice', val);
+            displayNotice();
+            document.getElementById('customNoticeInput').value = "";
+        }
+    }
+
+    function displayNotice() {
+        const notice = localStorage.getItem('global_notice');
+        document.getElementById('noticeBox').innerText = notice ? notice : "...";
+    }
+
+    function openStudentChat(id) {
+        activeStudent = id;
+        document.getElementById('listPage').style.display = 'none';
+        document.getElementById('chatPage').style.display = 'block';
+        document.getElementById('studentTitle').innerText = (currentLang==='en'?"Student ":"ተማሪ ") + id;
+        loadMessages();
+    }
+
+    function saveMessage() {
+        const text = document.getElementById('messageBody').value;
+        if (!text) return;
+        const msg = { 
+            id: 'id-' + Date.now() + '-' + Math.random(), // እያንዳንዱ መልእክት የራሱ ልዩ መለያ (Unique ID) አለው
+            sender: document.getElementById('senderType').value, 
+            text, 
+            time: new Date().toLocaleString() 
+        };
+        let msgs = JSON.parse(localStorage.getItem('msgs_' + activeStudent)) || [];
+        msgs.unshift(msg);
+        localStorage.setItem('msgs_' + activeStudent, JSON.stringify(msgs));
+        localStorage.setItem('unread_' + activeStudent, 'true');
+        document.getElementById('messageBody').value = "";
+        loadMessages();
+    }
+
+    // አንድን የተመረጠ መልእክት ብቻ ማጥፊያ
+    function deleteSingleMessage(msgId) {
+        const pass = prompt(dict[currentLang].promptPass);
+        if (pass === MASTER_PASSWORD || pass === studentPasswords[activeStudent]) {
+            if (confirm(dict[currentLang].delConfirm)) {
+                let msgs = JSON.parse(localStorage.getItem('msgs_' + activeStudent)) || [];
+                // ከተመረጠው ID ውጪ ያሉትን መልእክቶች ብቻ አስቀር (የተመረጠውን ብቻ ሰርዝ)
+                msgs = msgs.filter(m => m.id !== msgId);
+                localStorage.setItem('msgs_' + activeStudent, JSON.stringify(msgs));
+                loadMessages();
+            }
+        } else if (pass !== null) {
+            alert("Incorrect Password!");
+        }
+    }
+
+    function loadMessages() {
+        const board = document.getElementById('historyBoard'); board.innerHTML = "";
+        let msgs = JSON.parse(localStorage.getItem('msgs_' + activeStudent)) || [];
+        msgs.forEach(m => {
+            const div = document.createElement('div');
+            div.className = `message-bubble ${m.sender === 'መምህር' || m.sender === 'Teacher' ? 'teacher-msg' : 'parent-msg'}`;
+            div.innerHTML = `
+                <span class="delete-msg-btn" onclick="deleteSingleMessage('${m.id}')">×</span>
+                <strong>${m.sender}</strong> <small>${m.time}</small><br>${m.text}
+            `;
+            board.appendChild(div);
+        });
+    }
+
+    function saveTimetable() {
+        const schedule = {};
+        for(let p=1; p<=12; p++) { for(let d=0; d<7; d++) { 
+            let id = `t-${p}-${d}`; schedule[id] = document.getElementById(id).value;
+        }}
+        localStorage.setItem('class_schedule', JSON.stringify(schedule));
+        alert("Saved! ✨");
+    }
+
+    function goBack() {
+        document.getElementById('listPage').style.display = 'block';
+        document.getElementById('chatPage').style.display = 'none';
+        updateBadges();
+    }
+
+    window.onload = () => {
+        applyLang(); displayNotice(); updateBadges();
+        const saved = JSON.parse(localStorage.getItem('class_schedule'));
+        if (saved) { for (let key in saved) { if(document.getElementById(key)) document.getElementById(key).value = saved[key]; } }
+    };
+</script>
+
+</body>
+</html>
